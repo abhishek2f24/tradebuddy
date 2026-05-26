@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "65040289028",
+    "project_id": "trade-424eb",
+    "storage_bucket": "trade-424eb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:65040289028:android:9993c2c4687c2b420e5451",
+        "android_client_info": {
+          "package_name": "com.traderbuddy.tradebuddy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1Bo4tvrhXKQ7WgZKYw_uINV1hU0cptog"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

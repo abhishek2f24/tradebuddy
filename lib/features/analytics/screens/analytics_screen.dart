@@ -131,31 +131,39 @@ class _DisciplineCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 60,
-            height: 60,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CircularProgressIndicator(
-                  value: score / 100,
-                  strokeWidth: 5,
-                  backgroundColor: AppTheme.surfaceVariant,
-                  valueColor: AlwaysStoppedAnimation(_color),
-                  strokeCap: StrokeCap.round,
-                ),
-                Text(
-                  '$score',
-                  style: TextStyle(
-                    color: _color,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: score / 100),
+            duration: const Duration(milliseconds: 1100),
+            curve: Curves.easeOutCubic,
+            builder: (_, value, child) => SizedBox(
+              width: 60,
+              height: 60,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 5,
+                    backgroundColor: AppTheme.surfaceVariant,
+                    valueColor: AlwaysStoppedAnimation(_color),
+                    strokeCap: StrokeCap.round,
                   ),
-                ),
-              ],
+                  child!,
+                ],
+              ),
+            ),
+            child: Text(
+              '$score',
+              style: TextStyle(
+                color: _color,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -199,6 +207,8 @@ class _OverallStats extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: Column(
         children: [
@@ -285,6 +295,8 @@ class _ChartCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: child,
     );

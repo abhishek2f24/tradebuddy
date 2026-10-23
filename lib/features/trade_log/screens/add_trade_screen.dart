@@ -65,7 +65,7 @@ class _AddTradeScreenState extends ConsumerState<AddTradeScreen> {
       lastDate: DateTime.now(),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.dark(primary: AppTheme.primary),
+          colorScheme: const ColorScheme.light(primary: AppTheme.primary),
         ),
         child: child!,
       ),
@@ -76,7 +76,7 @@ class _AddTradeScreenState extends ConsumerState<AddTradeScreen> {
       initialTime: TimeOfDay.fromDateTime(initial),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.dark(primary: AppTheme.primary),
+          colorScheme: const ColorScheme.light(primary: AppTheme.primary),
         ),
         child: child!,
       ),
@@ -458,10 +458,10 @@ class _PlanButton extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? color.withValues(alpha: 0.13) : AppTheme.surfaceVariant,
-          borderRadius: BorderRadius.circular(Ds.rFull),
+          color: isActive ? color.withValues(alpha: 0.10) : AppTheme.surfaceVariant,
+          borderRadius: BorderRadius.circular(Ds.rSm),
           border: Border.all(
-            color: isActive ? color : Colors.transparent,
+            color: isActive ? color : AppTheme.border,
             width: 1.5,
           ),
         ),

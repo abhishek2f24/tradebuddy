@@ -18,7 +18,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passCtrl  = TextEditingController();
   bool _loading = false;
   bool _obscure = true;
+  bool _visible = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 80), () {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
 
   @override
   void dispose() {
@@ -54,7 +63,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: AnimatedOpacity(
+          opacity: _visible ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOut,
+          child: AnimatedSlide(
+            offset: _visible ? Offset.zero : const Offset(0, 0.06),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutCubic,
+            child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: Ds.page),
           child: Form(
             key: _formKey,
@@ -134,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: _loading
                       ? const SizedBox(
                           height: 20, width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Text('Sign In'),
                 ),
                 const SizedBox(height: 20),
@@ -153,6 +170,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ],
             ),
+          ),
+        ),
           ),
         ),
       ),

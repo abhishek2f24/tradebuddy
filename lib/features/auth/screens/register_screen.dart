@@ -19,7 +19,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmCtrl = TextEditingController();
   bool _loading = false;
   bool _obscure = true;
+  bool _visible = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 80), () {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
 
   @override
   void dispose() {
@@ -55,7 +64,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: AnimatedOpacity(
+          opacity: _visible ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOut,
+          child: AnimatedSlide(
+            offset: _visible ? Offset.zero : const Offset(0, 0.06),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutCubic,
+            child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: Ds.page),
           child: Form(
             key: _formKey,
@@ -134,7 +151,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   child: _loading
                       ? const SizedBox(
                           height: 20, width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Text('Create Account'),
                 ),
                 const SizedBox(height: 20),
@@ -152,6 +169,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               ],
             ),
+          ),
+        ),
           ),
         ),
       ),

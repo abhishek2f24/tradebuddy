@@ -175,6 +175,8 @@ class _TradeDetail extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppTheme.surface,
               borderRadius: BorderRadius.circular(Ds.rLg),
+              border: Border.all(color: AppTheme.border),
+              boxShadow: Ds.shadowSm,
             ),
             child: Text(
               trade.notes!,
@@ -216,6 +218,8 @@ class _InfoGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: Column(
         children: List.generate(children.length, (i) {

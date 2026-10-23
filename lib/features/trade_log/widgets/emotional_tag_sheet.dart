@@ -224,9 +224,9 @@ class _PlanBtn extends StatelessWidget {
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? color.withValues(alpha: 0.13) : AppTheme.surfaceVariant,
-          borderRadius: BorderRadius.circular(Ds.rFull),
-          border: Border.all(color: isActive ? color : Colors.transparent, width: 1.5),
+          color: isActive ? color.withValues(alpha: 0.10) : AppTheme.surfaceVariant,
+          borderRadius: BorderRadius.circular(Ds.rSm),
+          border: Border.all(color: isActive ? color : AppTheme.border, width: 1.5),
         ),
         child: Text(
           label,

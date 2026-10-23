@@ -20,7 +20,7 @@ class TraderMindApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'TraderMind',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       routerConfig: router,
     );
   }

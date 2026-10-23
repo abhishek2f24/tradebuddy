@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:tradebuddy/core/theme/app_theme.dart';
 import 'package:tradebuddy/core/utils/currency_formatter.dart';
 import 'package:tradebuddy/data/repositories/user_repository.dart';
+import 'package:tradebuddy/data/services/dhan_auth_service.dart';
 import 'package:tradebuddy/features/dashboard/providers/dashboard_provider.dart';
 import 'package:tradebuddy/features/dashboard/widgets/trade_list_tile.dart';
+import 'package:tradebuddy/shared/widgets/staggered_item.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -26,6 +28,7 @@ class DashboardScreen extends ConsumerWidget {
               icon: const Icon(Icons.workspace_premium_rounded, color: AppTheme.amber, size: 22),
               tooltip: 'Go Premium',
             ),
+          _DhanImportButton(),
           IconButton(
             icon: const Icon(Icons.upload_file_outlined, size: 22),
             tooltip: 'Import CSV',
@@ -59,23 +62,32 @@ class DashboardScreen extends ConsumerWidget {
 
                     const SizedBox(height: 28),
 
-                    // P&L hero
-                    _PnlHero(stats: stats),
+                    // P&L hero — entrance + counter
+                    _EntranceSlide(
+                      delay: 60,
+                      child: _PnlHero(stats: stats),
+                    ),
 
                     const SizedBox(height: 28),
 
                     // Stats row
-                    _StatsRow(stats: stats),
+                    _EntranceSlide(
+                      delay: 140,
+                      child: _StatsRow(stats: stats),
+                    ),
 
                     const SizedBox(height: 32),
 
                     // Section header
-                    const Text(
-                      'Recent trades',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        letterSpacing: -0.2,
+                    _EntranceSlide(
+                      delay: 200,
+                      child: const Text(
+                        'Recent trades',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -103,7 +115,11 @@ class DashboardScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 8),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
-                      (_, i) => TradeListTile(trade: trades[i]),
+                      (_, i) => StaggeredItem(
+                        index: i,
+                        baseDelayMs: 220,
+                        child: TradeListTile(trade: trades[i]),
+                      ),
                       childCount: trades.length,
                     ),
                   ),
@@ -115,6 +131,28 @@ class DashboardScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ── Entrance animation wrapper ─────────────────────────────────────────────────
+
+class _EntranceSlide extends StatelessWidget {
+  final int delay;
+  final Widget child;
+  const _EntranceSlide({required this.delay, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: 400 + delay),
+      curve: Interval(delay / (400.0 + delay), 1.0, curve: Curves.easeOutCubic),
+      builder: (_, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, (1 - t) * 18), child: child),
+      ),
+      child: child,
     );
   }
 }
@@ -205,16 +243,25 @@ class _PnlHero extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          formatPnl(stats.todayPnl),
-          style: TextStyle(
-            color: pnlColor,
-            fontSize: 44,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -2,
-            height: 1,
+
+        // Animated counter
+        TweenAnimationBuilder<double>(
+          key: ValueKey(stats.todayPnl),
+          tween: Tween(begin: 0, end: stats.todayPnl),
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.easeOutCubic,
+          builder: (_, value, _) => Text(
+            formatPnl(value),
+            style: TextStyle(
+              color: pnlColor,
+              fontSize: 44,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -2,
+              height: 1,
+            ),
           ),
         ),
+
         const SizedBox(height: 8),
         Row(
           children: [
@@ -268,6 +315,8 @@ class _StatsRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: Row(
         children: [
@@ -275,9 +324,11 @@ class _StatsRow extends StatelessWidget {
             label: 'Win Rate',
             value: '${stats.winRate.toStringAsFixed(0)}%',
             color: stats.winRate >= 50 ? AppTheme.profit : AppTheme.loss,
+            targetNum: stats.winRate,
           ),
           _vDivider(),
-          _StatCell(label: 'Trades', value: '${stats.todayTrades}'),
+          _StatCell(label: 'Trades', value: '${stats.todayTrades}',
+              targetNum: stats.todayTrades.toDouble()),
           _vDivider(),
           _StatCell(
             label: 'Avg Win',
@@ -295,34 +346,49 @@ class _StatsRow extends StatelessWidget {
     );
   }
 
-  Widget _vDivider() => Container(
-        width: 1,
-        height: 32,
-        color: AppTheme.border,
-      );
+  Widget _vDivider() => Container(width: 1, height: 32, color: AppTheme.border);
 }
 
 class _StatCell extends StatelessWidget {
   final String label;
   final String value;
   final Color? color;
+  final double? targetNum;
 
-  const _StatCell({required this.label, required this.value, this.color});
+  const _StatCell({required this.label, required this.value, this.color, this.targetNum});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: TextStyle(
-              color: color ?? AppTheme.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+          // Animate numeric stats from 0 on load
+          if (targetNum != null && targetNum! > 0)
+            TweenAnimationBuilder<double>(
+              key: ValueKey(value),
+              tween: Tween(begin: 0, end: 1.0),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (_, t, _) => Text(
+                value,
+                style: TextStyle(
+                  color: (color ?? AppTheme.textPrimary).withValues(alpha: t),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            )
+          else
+            Text(
+              value,
+              style: TextStyle(
+                color: color ?? AppTheme.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
             ),
-          ),
           const SizedBox(height: 3),
           Text(
             label,
@@ -384,6 +450,40 @@ class _EmptyState extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Dhan import button — routes to connect or import depending on auth state ──
+
+class _DhanImportButton extends StatefulWidget {
+  @override
+  State<_DhanImportButton> createState() => _DhanImportButtonState();
+}
+
+class _DhanImportButtonState extends State<_DhanImportButton> {
+  bool _connected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    DhanAuthService.isConnected().then((v) {
+      if (mounted) setState(() => _connected = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(
+        _connected
+            ? Icons.account_balance_rounded
+            : Icons.account_balance_outlined,
+        size: 22,
+        color: _connected ? AppTheme.primary : null,
+      ),
+      tooltip: _connected ? 'Import from Dhan' : 'Connect Dhan account',
+      onPressed: () => context.push(_connected ? '/dhan-import' : '/dhan-connect'),
     );
   }
 }

@@ -151,6 +151,8 @@ class _InsightTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppTheme.surface,
                 borderRadius: BorderRadius.circular(Ds.rMd),
+                border: Border.all(color: AppTheme.border),
+                boxShadow: Ds.shadowSm,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

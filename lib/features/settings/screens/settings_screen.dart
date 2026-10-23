@@ -79,6 +79,8 @@ class _AccountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: Row(
         children: [
@@ -164,6 +166,8 @@ class _InfoGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(Ds.rLg),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: Ds.shadowSm,
       ),
       child: Column(
         children: List.generate(children.length, (i) => Column(

@@ -172,6 +172,8 @@ class _FeatureList extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppTheme.surface,
           borderRadius: BorderRadius.circular(Ds.rLg),
+          border: Border.all(color: AppTheme.border),
+          boxShadow: Ds.shadowSm,
         ),
         child: Column(
           children: List.generate(_features.length, (i) {
@@ -275,7 +277,7 @@ class _PlanCard extends StatelessWidget {
                           child: const Text(
                             'BEST VALUE',
                             style: TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.5,

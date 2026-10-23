@@ -48,6 +48,12 @@ dependencies:
   # CSV import
   file_picker: ^8.1.7
 
+  # WebView (for broker authentication login)
+  webview_flutter: ^4.0.0
+
+  # Secure storage (for broker session tokens)
+  flutter_secure_storage: ^9.2.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

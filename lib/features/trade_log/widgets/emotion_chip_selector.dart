@@ -35,34 +35,92 @@ class EmotionChipSelector extends StatelessWidget {
           runSpacing: 8,
           children: options.map((opt) {
             final isSelected = opt == selected;
-            return GestureDetector(
+            return _Chip(
+              label: opt,
+              isSelected: isSelected,
               onTap: () => onSelected(opt),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppTheme.primary.withValues(alpha: 0.14)
-                      : AppTheme.surfaceVariant,
-                  borderRadius: BorderRadius.circular(Ds.rFull),
-                  border: Border.all(
-                    color: isSelected ? AppTheme.primary : Colors.transparent,
-                    width: 1.5,
-                  ),
-                ),
-                child: Text(
-                  opt,
-                  style: TextStyle(
-                    color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
             );
           }).toList(),
         ),
       ],
+    );
+  }
+}
+
+class _Chip extends StatefulWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _Chip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<_Chip> createState() => _ChipState();
+}
+
+class _ChipState extends State<_Chip> with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+      value: 1.0,
+    );
+    _scale = Tween(begin: 0.86, end: 1.0)
+        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut));
+  }
+
+  @override
+  void didUpdateWidget(_Chip old) {
+    super.didUpdateWidget(old);
+    if (widget.isSelected && !old.isSelected) {
+      _ctrl.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: ScaleTransition(
+        scale: _scale,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: widget.isSelected
+                ? AppTheme.primary.withValues(alpha: 0.08)
+                : AppTheme.surfaceVariant,
+            borderRadius: BorderRadius.circular(Ds.rSm),
+            border: Border.all(
+              color: widget.isSelected ? AppTheme.primary : AppTheme.border,
+              width: 1.5,
+            ),
+          ),
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              color: widget.isSelected ? AppTheme.primary : AppTheme.textSecondary,
+              fontWeight: widget.isSelected ? FontWeight.w600 : FontWeight.w400,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
